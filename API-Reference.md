@@ -1,0 +1,558 @@
+# API Reference
+
+Complete reference for all API endpoints.
+
+## Table of Contents
+
+- [POST /api/errors/clear](#POST--api-errors-clear) - Clear errors
+- [GET /api/errors/status](#GET--api-errors-status) - Get error status
+- [POST /api/errors/trigger](#POST--api-errors-trigger) - Trigger error
+- [POST /api/ev/connect](#POST--api-ev-connect) - Connect EV
+- [POST /api/ev/disconnect](#POST--api-ev-disconnect) - Disconnect EV
+- [POST /api/ev/max_rate](#POST--api-ev-max_rate) - Set maximum charge rate
+- [POST /api/ev/request_charge](#POST--api-ev-request_charge) - Request charge
+- [POST /api/ev/soc](#POST--api-ev-soc) - Set battery SoC
+- [GET /api/ev/status](#GET--api-ev-status) - Get EV status
+- [POST /api/ev/stop_charge](#POST--api-ev-stop_charge) - Stop charge
+- [POST /api/evse/current](#POST--api-evse-current) - Set current capacity
+- [POST /api/evse/disable](#POST--api-evse-disable) - Disable charging
+- [POST /api/evse/enable](#POST--api-evse-enable) - Enable charging
+- [POST /api/evse/reset](#POST--api-evse-reset) - Reset EVSE
+- [POST /api/evse/service_level](#POST--api-evse-service_level) - Set service level
+- [GET /api/evse/status](#GET--api-evse-status) - Get EVSE status
+- [GET /api/evse/version](#GET--api-evse-version) - Get firmware version
+- [GET /api/status](#GET--api-status) - Get combined status
+
+---
+
+## POST /api/errors/clear
+
+**Summary:** Clear errors
+
+**Tags:** Errors
+
+Clear all active error conditions
+
+### Responses
+
+#### 200 - Errors cleared successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+---
+
+## GET /api/errors/status
+
+**Summary:** Get error status
+
+**Tags:** Errors
+
+Returns active error flags and error counters
+
+### Responses
+
+#### 200 - Error status retrieved successfully
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `error_flags` (`integer`) - optional - Bitwise error flags
+- `error_counts` (`object`) - optional
+
+---
+
+## POST /api/errors/trigger
+
+**Summary:** Trigger error
+
+**Tags:** Errors
+
+Simulate a specific error condition
+
+### Request Body
+
+**Required:** Yes
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `error` (`string`) - **required** - Type of error to trigger - Allowed values: `gfci`, `stuck_relay`, `no_ground`, `diode_check`, `over_temp`, `gfi_self_test` - Example: `gfci`
+
+### Responses
+
+#### 200 - Error triggered successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+#### 400 - Unknown error type
+
+**Content-Type:** `application/json`
+
+**Schema:** `ErrorResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional
+- `error` (`string`) - optional - Example: `Error message`
+
+---
+
+## POST /api/ev/connect
+
+**Summary:** Connect EV
+
+**Tags:** EV
+
+Simulate EV connection to the charging station
+
+### Responses
+
+#### 200 - EV connected successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+---
+
+## POST /api/ev/disconnect
+
+**Summary:** Disconnect EV
+
+**Tags:** EV
+
+Simulate EV disconnection from the charging station
+
+### Responses
+
+#### 200 - EV disconnected successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+---
+
+## POST /api/ev/max_rate
+
+**Summary:** Set maximum charge rate
+
+**Tags:** EV
+
+Set the EV's maximum charging rate in amps
+
+### Request Body
+
+**Required:** Yes
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `amps` (`number` (format: `float`)) - **required** - Example: `32.0`
+
+### Responses
+
+#### 200 - Max rate set successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+#### 400 - Invalid max rate value
+
+**Content-Type:** `application/json`
+
+**Schema:** `ErrorResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional
+- `error` (`string`) - optional - Example: `Error message`
+
+---
+
+## POST /api/ev/request_charge
+
+**Summary:** Request charge
+
+**Tags:** EV
+
+Simulate EV requesting to charge
+
+### Responses
+
+#### 200 - Charge request sent successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+---
+
+## POST /api/ev/soc
+
+**Summary:** Set battery SoC
+
+**Tags:** EV
+
+Set the battery state of charge percentage (0-100%)
+
+### Request Body
+
+**Required:** Yes
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `soc` (`number` (format: `float`)) - **required** - Example: `50.0`
+
+### Responses
+
+#### 200 - SoC set successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+#### 400 - Invalid SoC value
+
+**Content-Type:** `application/json`
+
+**Schema:** `ErrorResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional
+- `error` (`string`) - optional - Example: `Error message`
+
+---
+
+## GET /api/ev/status
+
+**Summary:** Get EV status
+
+**Tags:** EV
+
+Returns EV simulator status including connection state, SoC, and charging rate
+
+### Responses
+
+#### 200 - EV status retrieved successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `EvStatus`
+
+**Properties:**
+
+- `connected` (`boolean`) - optional - Whether EV is connected
+- `requesting_charge` (`boolean`) - optional - Whether EV is requesting to charge
+- `soc` (`number` (format: `float`)) - optional - Battery state of charge percentage (0-100) - Example: `50.0`
+- `battery_capacity_kwh` (`number` (format: `float`)) - optional - Total battery capacity in kWh - Example: `75`
+- `max_charge_rate_kw` (`number` (format: `float`)) - optional - Maximum charge rate in kW - Example: `7.2`
+- `actual_charge_rate_kw` (`number` (format: `float`)) - optional - Actual charging rate in kW
+- `diode_check_failed` (`boolean`) - optional - Whether diode check has failed
+
+---
+
+## POST /api/ev/stop_charge
+
+**Summary:** Stop charge
+
+**Tags:** EV
+
+Simulate EV stopping charge request
+
+### Responses
+
+#### 200 - Charge stopped successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+---
+
+## POST /api/evse/current
+
+**Summary:** Set current capacity
+
+**Tags:** EVSE
+
+Set the maximum current capacity in amps (6-80A)
+
+### Request Body
+
+**Required:** Yes
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `amps` (`integer`) - **required** - Example: `32`
+
+### Responses
+
+#### 200 - Current capacity set successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+#### 400 - Invalid current value
+
+**Content-Type:** `application/json`
+
+**Schema:** `ErrorResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional
+- `error` (`string`) - optional - Example: `Error message`
+
+---
+
+## POST /api/evse/disable
+
+**Summary:** Disable charging
+
+**Tags:** EVSE
+
+Enter sleep mode and stop charging
+
+### Responses
+
+#### 200 - EVSE disabled successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+---
+
+## POST /api/evse/enable
+
+**Summary:** Enable charging
+
+**Tags:** EVSE
+
+Exit sleep mode and enable charging (if no errors present)
+
+### Responses
+
+#### 200 - EVSE enabled successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+#### 400 - Cannot enable (errors present)
+
+**Content-Type:** `application/json`
+
+**Schema:** `ErrorResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional
+- `error` (`string`) - optional - Example: `Error message`
+
+---
+
+## POST /api/evse/reset
+
+**Summary:** Reset EVSE
+
+**Tags:** EVSE
+
+Reset the EVSE state machine
+
+### Responses
+
+#### 200 - EVSE reset successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+---
+
+## POST /api/evse/service_level
+
+**Summary:** Set service level
+
+**Tags:** EVSE
+
+Set the service level (voltage)
+
+### Request Body
+
+**Required:** Yes
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `level` (`string`) - **required** - L1=120V, L2=240V, Auto=detect - Allowed values: `L1`, `L2`, `Auto` - Example: `L2`
+
+### Responses
+
+#### 200 - Service level set successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+#### 400 - Invalid service level
+
+**Content-Type:** `application/json`
+
+**Schema:** `ErrorResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional
+- `error` (`string`) - optional - Example: `Error message`
+
+---
+
+## GET /api/evse/status
+
+**Summary:** Get EVSE status
+
+**Tags:** EVSE
+
+Returns comprehensive EVSE status including state, current, voltage, temperature, and energy metrics
+
+### Responses
+
+#### 200 - EVSE status retrieved successfully
+
+**Content-Type:** `application/json`
+
+**Schema:** `EvseStatus`
+
+**Properties:**
+
+- `state` (`integer`) - optional - EVSE state code (1=Not Connected, 2=Connected, 3=Charging, 4=Vent Required, 253=Sleep, 254=Error) - Example: `1`
+- `state_name` (`string`) - optional - Human-readable state name - Example: `STATE_A_NOT_CONNECTED`
+- `current_capacity` (`integer`) - optional - Maximum current capacity in amps - Example: `32`
+- `actual_current` (`number` (format: `float`)) - optional - Actual current being delivered in amps
+- `voltage` (`integer`) - optional - Voltage in millivolts - Example: `240000`
+- `temperature_ds` (`number` (format: `float`)) - optional - DS temperature sensor reading in °C - Example: `25.0`
+- `temperature_mcp` (`number` (format: `float`)) - optional - MCP temperature sensor reading in °C - Example: `25.0`
+- `session_energy_wh` (`integer`) - optional - Energy delivered in current session in Wh
+- `total_energy_wh` (`integer`) - optional - Total energy delivered in Wh
+- `session_time` (`integer`) - optional - Current session time in seconds
+- `service_level` (`string`) - optional - Service level (L1, L2, or Auto) - Example: `L2`
+- `error_flags` (`integer`) - optional - Bitwise error flags
+- `gfci_count` (`integer`) - optional - GFCI trip counter
+- `no_ground_count` (`integer`) - optional - No ground error counter
+- `stuck_relay_count` (`integer`) - optional - Stuck relay counter
+- `firmware_version` (`string`) - optional - Example: `8.2.1`
+- `protocol_version` (`string`) - optional - Example: `5.0.1`
+
+---
+
+## GET /api/evse/version
+
+**Summary:** Get firmware version
+
+**Tags:** EVSE
+
+Returns firmware and protocol version information
+
+### Responses
+
+#### 200 - Version information retrieved successfully
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `firmware` (`string`) - optional - Example: `8.2.1`
+- `protocol` (`string`) - optional - Example: `5.0.1`
+
+---
+
+## GET /api/status
+
+**Summary:** Get combined status
+
+**Tags:** Status
+
+Returns combined EVSE and EV status
+
+### Responses
+
+#### 200 - Combined status retrieved successfully
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `evse` (`any`) - optional
+- `ev` (`any`) - optional
+
+---
+
