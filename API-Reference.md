@@ -494,7 +494,7 @@ Returns comprehensive EVSE status including state, current, voltage, temperature
 
 **Properties:**
 
-- `state` (`integer`) - optional - EVSE state code (1=Not Connected, 2=Connected, 3=Charging, 4=Vent Required, 253=Sleep, 254=Error) - Example: `1`
+- `state` (`integer`) - optional - EVSE state code (1=Not Connected, 2=Connected, 3=Charging, 4=Vent Required, 5=Diode Check Failed, 6=GFCI Fault, 7=No Ground, 8=Stuck Relay, 9=GFCI Self-Test Failed, 10=Over Temperature, 254=Sleep, 255=Disabled) - Example: `1`
 - `state_name` (`string`) - optional - Human-readable state name - Example: `STATE_A_NOT_CONNECTED`
 - `current_capacity` (`integer`) - optional - Maximum current capacity in amps - Example: `32`
 - `actual_current` (`number` (format: `float`)) - optional - Actual current being delivered in amps
