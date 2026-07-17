@@ -17,6 +17,7 @@ Complete reference for all API endpoints.
 - [POST /api/evse/current](#POST--api-evse-current) - Set current capacity
 - [POST /api/evse/disable](#POST--api-evse-disable) - Disable charging
 - [POST /api/evse/enable](#POST--api-evse-enable) - Enable charging
+- [POST /api/evse/firmware](#POST--api-evse-firmware) - Select firmware profile
 - [POST /api/evse/reset](#POST--api-evse-reset) - Reset EVSE
 - [POST /api/evse/service_level](#POST--api-evse-service_level) - Set service level
 - [GET /api/evse/status](#GET--api-evse-status) - Get EVSE status
@@ -411,6 +412,32 @@ Exit sleep mode and enable charging (if no errors present)
 
 ---
 
+## POST /api/evse/firmware
+
+**Summary:** Select firmware profile
+
+**Tags:** EVSE
+
+Select the supported OpenEVSE firmware profile and its feature set
+
+### Request Body
+
+**Required:** Yes
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `version` (`string`) - **required** - Allowed values: `8.2.3`, `9.0.0`
+
+### Responses
+
+#### 200 - Firmware profile selected
+
+#### 400 - Unsupported firmware version
+
+---
+
 ## POST /api/evse/reset
 
 **Summary:** Reset EVSE
@@ -530,7 +557,7 @@ Returns firmware and protocol version information
 
 **Properties:**
 
-- `firmware` (`string`) - optional - Example: `8.2.1`
+- `firmware` (`string`) - optional - Example: `8.2.3`
 - `protocol` (`string`) - optional - Example: `5.0.1`
 
 ---
