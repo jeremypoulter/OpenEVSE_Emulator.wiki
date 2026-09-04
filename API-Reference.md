@@ -7,9 +7,11 @@ Complete reference for all API endpoints.
 - [POST /api/errors/clear](#POST--api-errors-clear) - Clear errors
 - [GET /api/errors/status](#GET--api-errors-status) - Get error status
 - [POST /api/errors/trigger](#POST--api-errors-trigger) - Trigger error
+- [POST /api/ev/charge_limit](#POST--api-ev-charge_limit) - Set the vehicle charge limit
 - [POST /api/ev/connect](#POST--api-ev-connect) - Connect EV
 - [POST /api/ev/disconnect](#POST--api-ev-disconnect) - Disconnect EV
 - [POST /api/ev/max_rate](#POST--api-ev-max_rate) - Set maximum charge rate
+- [POST /api/ev/range](#POST--api-ev-range) - Set the vehicle range at full charge
 - [POST /api/ev/request_charge](#POST--api-ev-request_charge) - Request charge
 - [POST /api/ev/soc](#POST--api-ev-soc) - Set battery SoC
 - [GET /api/ev/status](#GET--api-ev-status) - Get EV status
@@ -22,6 +24,10 @@ Complete reference for all API endpoints.
 - [POST /api/evse/service_level](#POST--api-evse-service_level) - Set service level
 - [GET /api/evse/status](#GET--api-evse-status) - Get EVSE status
 - [GET /api/evse/version](#GET--api-evse-version) - Get firmware version
+- [GET /api/reporting/config](#GET--api-reporting-config) - Get the vehicle telemetry reporting configuration
+- [POST /api/reporting/config](#POST--api-reporting-config) - Configure vehicle telemetry reporting at runtime
+- [POST /api/reporting/publish](#POST--api-reporting-publish) - Push vehicle telemetry now
+- [GET /api/reporting/status](#GET--api-reporting-status) - Get vehicle telemetry reporting status
 - [GET /api/status](#GET--api-status) - Get combined status
 
 ---
@@ -112,6 +118,40 @@ Simulate a specific error condition
 
 ---
 
+## POST /api/ev/charge_limit
+
+**Summary:** Set the vehicle charge limit
+
+**Tags:** EV
+
+Set the SoC percentage at which the simulated vehicle stops charging. Reported to the OpenEVSE as vehicle_charge_limit.
+
+
+### Request Body
+
+**Required:** Yes
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `charge_limit_soc` (`number` (format: `float`)) - **required** - Example: `80.0`
+
+### Responses
+
+#### 200 - Charge limit set successfully
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+- `charge_limit_soc` (`number` (format: `float`)) - optional - Example: `80.0`
+
+#### 400 - Invalid charge limit value
+
+---
+
 ## POST /api/ev/connect
 
 **Summary:** Connect EV
@@ -196,6 +236,40 @@ Set the EV's maximum charging rate in amps
 
 - `success` (`boolean`) - optional
 - `error` (`string`) - optional - Example: `Error message`
+
+---
+
+## POST /api/ev/range
+
+**Summary:** Set the vehicle range at full charge
+
+**Tags:** EV
+
+Set the driving range in km at 100% SoC. The reported battery_range is derived from this and the current SoC.
+
+
+### Request Body
+
+**Required:** Yes
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `range_km_at_full` (`number` (format: `float`)) - **required** - Example: `400.0`
+
+### Responses
+
+#### 200 - Range set successfully
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+- `range_km_at_full` (`number` (format: `float`)) - optional - Example: `400.0`
+
+#### 400 - Invalid range value
 
 ---
 
@@ -559,6 +633,122 @@ Returns firmware and protocol version information
 
 - `firmware` (`string`) - optional - Example: `8.2.3`
 - `protocol` (`string`) - optional - Example: `5.0.1`
+
+---
+
+## GET /api/reporting/config
+
+**Summary:** Get the vehicle telemetry reporting configuration
+
+**Tags:** Reporting
+
+Returns the reporting configuration currently in effect. Passwords are masked.
+
+
+### Responses
+
+#### 200 - Current reporting configuration
+
+**Content-Type:** `application/json`
+
+**Schema:** `ReportingConfig`
+
+**Properties:**
+
+- `interval_sec` (`number`) - optional - Seconds between pushes - Example: `30`
+- `http` (`object`) - optional - Push to the OpenEVSE's POST /status endpoint
+- `mqtt` (`object`) - optional - Publish each field to a broker as a scalar payload
+
+---
+
+## POST /api/reporting/config
+
+**Summary:** Configure vehicle telemetry reporting at runtime
+
+**Tags:** Reporting
+
+Merge a partial reporting configuration and rebuild the reporter. Intended for the usual case where the emulator is started before the OpenEVSE it reports to, so the HTTP URL and credentials are not known at launch. Only the keys supplied are changed. Enabling a transport requires an explicit "enabled": true. If the merged configuration is invalid the request fails and the existing reporter keeps running. This applies to the running emulator only; it does not write config.json.
+
+Password fields accept the masked value "***" returned by GET as a no-op, so reading the config, changing one field, and posting the rest back does not overwrite a real password with the literal mask.
+
+
+### Request Body
+
+**Required:** Yes
+
+**Content-Type:** `application/json`
+
+**Schema:** `ReportingConfig`
+
+**Properties:**
+
+- `interval_sec` (`number`) - optional - Seconds between pushes - Example: `30`
+- `http` (`object`) - optional - Push to the OpenEVSE's POST /status endpoint
+- `mqtt` (`object`) - optional - Publish each field to a broker as a scalar payload
+
+### Responses
+
+#### 200 - Configuration applied
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `success` (`boolean`) - optional
+- `config` (`any`) - optional
+- `status` (`object`) - optional
+
+#### 400 - Invalid configuration; the previous reporter still runs
+
+---
+
+## POST /api/reporting/publish
+
+**Summary:** Push vehicle telemetry now
+
+**Tags:** Reporting
+
+Send the current vehicle telemetry over every enabled transport immediately, instead of waiting for the next interval.
+
+
+### Responses
+
+#### 200 - Telemetry pushed
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `telemetry` (`object`) - optional
+- `results` (`object`) - optional
+
+#### 409 - Telemetry reporting is not configured
+
+---
+
+## GET /api/reporting/status
+
+**Summary:** Get vehicle telemetry reporting status
+
+**Tags:** Reporting
+
+Report which telemetry transports are configured, the last values pushed, and the last error from each transport. Use this to diagnose a push the OpenEVSE is ignoring because its vehicle_data_src does not match the transport in use.
+
+
+### Responses
+
+#### 200 - Current reporting status
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `enabled` (`boolean`) - optional
+- `running` (`boolean`) - optional
+- `interval_sec` (`number`) - optional
+- `last_telemetry` (`object`) - optional
+- `http` (`object`) - optional
+- `mqtt` (`object`) - optional
 
 ---
 

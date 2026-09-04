@@ -56,3 +56,7 @@ Error simulation and management
 
 Combined status information
 
+### Reporting
+
+Vehicle telemetry reporting to a real OpenEVSE
+
