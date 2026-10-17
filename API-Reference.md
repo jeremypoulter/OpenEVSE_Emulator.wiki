@@ -29,6 +29,9 @@ Complete reference for all API endpoints.
 - [POST /api/reporting/publish](#POST--api-reporting-publish) - Push vehicle telemetry now
 - [GET /api/reporting/status](#GET--api-reporting-status) - Get vehicle telemetry reporting status
 - [GET /api/status](#GET--api-status) - Get combined status
+- [POST /api/test/reset](#POST--api-test-reset) - Reset to startup state
+- [GET /api/test/time_scale](#GET--api-test-time_scale) - Get simulation time scale
+- [POST /api/test/time_scale](#POST--api-test-time_scale) - Set simulation time scale
 
 ---
 
@@ -770,6 +773,92 @@ Returns combined EVSE and EV status
 
 - `evse` (`any`) - optional
 - `ev` (`any`) - optional
+
+---
+
+## POST /api/test/reset
+
+**Summary:** Reset to startup state
+
+**Tags:** Test
+
+Restores the EVSE and EV to their startup state (errors, counters, session energy, SoC, connection, configured current and service level) and resets the time scale to 1. Lets one emulator serve many independent test scenarios without a restart.
+
+Unauthenticated, like every endpoint: anyone who can reach the emulator can call this. See the README's Security Considerations.
+
+
+### Responses
+
+#### 200 - State restored
+
+**Content-Type:** `application/json`
+
+**Schema:** `SuccessResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional - Example: `True`
+
+---
+
+## GET /api/test/time_scale
+
+**Summary:** Get simulation time scale
+
+**Tags:** Test
+
+### Responses
+
+#### 200 - Current scale
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `scale` (`number`) - optional - Example: `1.0`
+
+---
+
+## POST /api/test/time_scale
+
+**Summary:** Set simulation time scale
+
+**Tags:** Test
+
+Runs the charging simulation faster than real time (simulated seconds per wall-clock second) so long sessions finish quickly. Reset to 1 by /api/test/reset.
+
+
+### Request Body
+
+**Required:** Yes
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `scale` (`number`) - **required** - Example: `60`
+
+### Responses
+
+#### 200 - Scale applied
+
+**Content-Type:** `application/json`
+
+**Properties:**
+
+- `success` (`boolean`) - optional
+- `scale` (`number`) - optional
+
+#### 400 - Missing or out-of-range scale
+
+**Content-Type:** `application/json`
+
+**Schema:** `ErrorResponse`
+
+**Properties:**
+
+- `success` (`boolean`) - optional
+- `error` (`string`) - optional - Example: `Error message`
 
 ---
 

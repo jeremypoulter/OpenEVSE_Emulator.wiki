@@ -60,3 +60,7 @@ Combined status information
 
 Vehicle telemetry reporting to a real OpenEVSE
 
+### Test
+
+Test-control endpoints for automated end-to-end suites
+
